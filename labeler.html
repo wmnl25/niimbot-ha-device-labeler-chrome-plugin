@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Print device label · Niimbot HA</title>
+  <link rel="stylesheet" href="labeler.css">
+  <script src="niimbluelib.js" defer></script>
+  <script src="labeler.js" defer></script>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">HOME ASSISTANT · NIIMBOT D110</p>
+        <h1>Print device label</h1>
+      </div>
+      <a class="settings-link" href="options.html" target="_blank" rel="noreferrer">Label settings</a>
+    </header>
+
+    <section class="device-card" aria-labelledby="device-title">
+      <div class="device-heading">
+        <div>
+          <p class="eyebrow">DEVICE</p>
+          <h2 id="device-title">Loading device…</h2>
+        </div>
+        <span id="connection-state" class="status">Not connected</span>
+      </div>
+      <dl id="device-details" class="details"></dl>
+    </section>
+
+    <section class="preview-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">LIVE PREVIEW</p>
+          <h2>Label layout</h2>
+        </div>
+        <span class="size-note">30 × 12 mm</span>
+      </div>
+      <div class="preview-wrap"><canvas id="preview" width="240" height="96" aria-label="Label preview"></canvas></div>
+      <p id="preview-note" class="muted"></p>
+    </section>
+
+    <div class="actions">
+      <button id="print-button" class="primary-button" type="button">Connect printer &amp; print</button>
+      <button id="close-button" class="secondary-button" type="button">Close</button>
+    </div>
+    <p id="message" class="message" role="status" aria-live="polite"></p>
+    <p class="privacy-note">Device details are read from this Home Assistant page and used locally to compose the label.</p>
+  </main>
+</body>
+</html>

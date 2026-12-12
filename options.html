@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Label settings · Niimbot HA</title>
+  <link rel="stylesheet" href="labeler.css">
+  <script src="options.js" defer></script>
+</head>
+<body>
+  <main class="app-shell settings-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">NIIMBOT HA LABELER</p>
+        <h1>Label settings</h1>
+      </div>
+      <a class="settings-link" href="labeler.html">Back to label</a>
+    </header>
+    <section class="site-access" aria-labelledby="site-access-heading">
+      <h2 id="site-access-heading">Home Assistant site access</h2>
+      <p>Enter your Home Assistant base address. Chrome will ask permission for this site only; the extension runs on its device detail pages.</p>
+      <form id="site-form">
+        <label for="ha-url">Home Assistant URL</label>
+        <div class="site-entry">
+          <input id="ha-url" name="ha-url" type="url" placeholder="http://10.0.0.10:8123" required>
+          <button class="primary-button" type="submit">Enable site</button>
+        </div>
+      </form>
+      <p id="site-message" class="message" role="status" aria-live="polite"></p>
+    </section>
+    <p class="settings-intro">Choose the fields printed on each 30 × 12 mm label. Fields without a value on a device are skipped automatically.</p>
+    <form id="settings-form">
+      <fieldset class="field-list">
+        <legend>Print these device fields</legend>
+        <label><input type="checkbox" name="field" value="name"><span><strong>Name</strong><small>Home Assistant device name</small></span></label>
+        <label><input type="checkbox" name="field" value="model"><span><strong>Model</strong><small>Device model identifier</small></span></label>
+        <label><input type="checkbox" name="field" value="manufacturer"><span><strong>Manufacturer</strong><small>Vendor / manufacturer</small></span></label>
+        <label><input type="checkbox" name="field" value="mac"><span><strong>MAC address</strong><small>Network hardware address</small></span></label>
+        <label><input type="checkbox" name="field" value="firmware"><span><strong>Firmware</strong><small>Firmware version, when shown</small></span></label>
+      </fieldset>
+      <div class="actions">
+        <button class="primary-button" type="submit">Save settings</button>
+        <button class="secondary-button" id="defaults-button" type="button">Restore defaults</button>
+      </div>
+      <p id="settings-message" class="message" role="status" aria-live="polite"></p>
+    </form>
+    <p class="privacy-note">Settings are stored locally in this Chrome profile. Device details and printer data are not sent to a server.</p>
+  </main>
+</body>
+</html>

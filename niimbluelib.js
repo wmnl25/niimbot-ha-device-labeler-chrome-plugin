@@ -4650,7 +4650,9 @@ var niimbluelib = (() => {
         const options = {
           // Restrict the browser's device picker to Niimbot printers whose
           // advertised name starts with D110.
-          filters: [{ namePrefix: "D110" }]
+          filters: [{ namePrefix: "D110" }],
+          // Web Bluetooth only exposes GATT services explicitly granted here.
+          optionalServices: this.serviceUuidFilter
         };
         const device = yield navigator.bluetooth.requestDevice(options);
         if (device.gatt === void 0) {

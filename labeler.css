@@ -1,0 +1,55 @@
+:root {
+  color-scheme: light;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #14232d;
+  background: #f2f6f5;
+  font-synthesis: none;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+.app-shell { width: min(760px, 100% - 32px); margin: 36px auto; padding: 28px; background: #fff; border: 1px solid #dce6e3; border-radius: 18px; box-shadow: 0 12px 38px #16332b12; }
+.topbar, .device-heading, .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.topbar { margin-bottom: 24px; }
+.eyebrow { margin: 0 0 6px; color: #4e766e; font-size: 10px; font-weight: 800; letter-spacing: .13em; }
+h1 { margin: 0; font-size: clamp(22px, 5vw, 30px); }
+h2 { margin: 0; font-size: 18px; overflow-wrap: anywhere; }
+.settings-link { color: #087e73; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.device-card { padding: 18px; border: 1px solid #e0e9e6; border-radius: 14px; background: #fbfdfc; }
+.status { padding: 6px 10px; border-radius: 999px; background: #edf1f0; color: #586963; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.status.connected { background: #e4f6ed; color: #167849; }
+.details { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin: 18px 0 0; }
+.detail { min-width: 0; }
+.detail dt { color: #778780; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+.detail dd { margin: 4px 0 0; font-size: 13px; overflow-wrap: anywhere; }
+.preview-section { margin-top: 26px; }
+.size-note, .muted { color: #788780; font-size: 12px; }
+.preview-wrap { display: flex; justify-content: center; overflow-x: auto; margin-top: 14px; padding: 18px; border: 1px dashed #d5e0dc; border-radius: 12px; background: #f8faf9; }
+canvas { width: min(480px, 100%); height: auto; aspect-ratio: 2.5; image-rendering: pixelated; border: 1px solid #9eaaa5; background: #fff; }
+.muted { text-align: center; min-height: 1em; }
+.actions { display: flex; gap: 10px; margin-top: 20px; }
+button { min-height: 46px; border: 0; border-radius: 10px; padding: 0 18px; font: inherit; font-size: 14px; font-weight: 750; cursor: pointer; }
+button:disabled { cursor: wait; opacity: .65; }
+.primary-button { flex: 1; color: #fff; background: #087e73; }
+.primary-button:hover:not(:disabled) { background: #06685f; }
+.secondary-button { color: #3e524b; background: #edf2f0; }
+.message { min-height: 1.4em; margin: 13px 0 0; color: #356459; font-size: 13px; }
+.message.error { color: #b42318; }
+.privacy-note { margin: 18px 0 0; color: #829089; font-size: 11px; line-height: 1.5; }
+.settings-shell { max-width: 620px; }
+.settings-intro { color: #586963; font-size: 14px; line-height: 1.6; }
+.site-access { margin: 8px 0 24px; padding: 16px; border: 1px solid #e0e9e6; border-radius: 12px; background: #fbfdfc; }
+.site-access h2 { font-size: 16px; }
+.site-access p { color: #586963; font-size: 13px; line-height: 1.5; }
+.site-access label { display: block; margin: 12px 0 6px; font-size: 12px; font-weight: 700; }
+.site-entry { display: flex; gap: 8px; }
+.site-entry input { min-width: 0; flex: 1; border: 1px solid #cbd8d3; border-radius: 8px; padding: 0 10px; font: inherit; }
+.site-entry .primary-button { min-height: 40px; }
+.field-list { display: grid; gap: 8px; margin: 22px 0 0; padding: 0; border: 0; }
+.field-list legend { margin-bottom: 10px; font-size: 14px; font-weight: 750; }
+.field-list label { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid #e0e9e6; border-radius: 10px; cursor: pointer; }
+.field-list label:has(input:checked) { border-color: #72b5aa; background: #f3faf8; }
+.field-list input { width: 18px; height: 18px; accent-color: #087e73; }
+.field-list span { display: grid; gap: 3px; }
+.field-list small { color: #788780; }
+@media (max-width: 540px) { .app-shell { margin: 12px auto; padding: 18px; } .topbar { align-items: flex-start; } .device-heading { align-items: flex-start; flex-direction: column; } }

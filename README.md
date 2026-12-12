@@ -1,63 +1,42 @@
-# Niimbot IoT Device Labeler
+# Niimbot Home Assistant Device Labeler
 
-A small browser-based tool for creating and printing Home Assistant device labels on a Niimbot D110-compatible Bluetooth label printer. Enter device names and MAC addresses, check the live label preview, and print a batch of labels.
+Chrome extension that adds a **Print device label** button to Home Assistant device detail pages and prints 30 × 12 mm labels on a D110-compatible Bluetooth label printer.
 
-**Live app:** https://wmnl25.github.io/niimbot-iot-device-labeler-webapp/
-
-![Niimbot HA labeler screenshot](screenshot.png)
-
-> **Privacy note:** The screenshot is an example from a real device and visibly includes its device name and Bluetooth MAC address. Replace it with a redacted screenshot before publishing if you do not want that identifier to be public.
+Project repository: [wmnl25/niimbot-ha-device-labeler-chrome-plugin](https://github.com/wmnl25/niimbot-ha-device-labeler-chrome-plugin)
 
 ## Features
 
-- Parses a device name and MAC address from pasted Home Assistant device information.
-- Shows a label preview as the input is edited.
-- Prints 30 × 12 mm labels through the browser's Web Bluetooth API.
-- Limits the Bluetooth device chooser to names beginning with `D110`.
+- Reads the device name, model, manufacturer, MAC address, and firmware version from the open Home Assistant device page.
+- Shows a label preview before printing.
+- Lets you choose which fields appear on the label. Name and MAC are selected by default; missing values are skipped.
+- Prints using Chrome's Web Bluetooth API. The printer is selected by the user in Chrome's Bluetooth chooser.
+- Stores label preferences locally and does not send device details to an external service.
 
 ## Requirements
 
-- A Niimbot D110-compatible printer and 30 × 12 mm labels.
-- A browser that supports Web Bluetooth, such as a current Chromium-based desktop browser.
-- macOS, for the included launcher script; alternatively, any local static HTTP server can serve the files.
+- Google Chrome on a desktop platform with Web Bluetooth support.
+- A D110-compatible Niimbot printer and 30 × 12 mm labels.
+- Home Assistant available at an HTTP or HTTPS URL.
 
-Web Bluetooth requires a secure context. `http://localhost` is treated as secure by supported browsers; opening the HTML file directly may not work.
+Firefox is not supported: this extension uses Chrome APIs and the browser Bluetooth implementation.
 
-## Run locally
+## Install from source
 
-From this directory, run:
+1. Open `chrome://extensions` in Chrome and enable **Developer mode**.
+2. Select **Load unpacked** and choose the project folder.
+3. Open the extension's **Details** page and choose **Extension options**. Enter the base URL of your Home Assistant instance and grant the requested site permission.
+4. Open or reload a Home Assistant device detail page. **Print device label** appears in the lower-right corner.
+5. Use **Label settings** to choose printed fields, then select **Connect printer & print** and choose the printer when Chrome prompts.
 
-```sh
-bash start.sh
-```
+When the Home Assistant address changes, update the URL and grant permission for the new site. The extension is limited to the configured origin and device-detail page path.
 
-The page opens at `http://localhost:5050`. If it does not open automatically, visit that address in the browser.
+## Privacy and permissions
 
-## Print labels
+- Home Assistant site permission is optional and requested only after you enter the URL in the options page. Chrome permissions are scoped by host; the extension also checks the exact configured origin before reading the page.
+- Device information passes from the content script to a local extension page. It is not uploaded or logged remotely.
+- The storage permission is used for local label preferences and the authorized Home Assistant origin.
+- The browser's Bluetooth chooser controls access to the printer.
 
-1. Connect the printer and load a roll of 30 × 12 mm labels.
-2. Paste device information into the input box. A simple entry can use this format:
+## Licensing
 
-   ```text
-   device name 1
-   11:22:33:44:55:66
-   device name 2
-   11:22:33:44:55:67
-   ```
-
-3. Enter each device as two lines: its name followed by its MAC address. Blank lines between device entries are optional.
-4. Check the preview, select **Print Labels**, and choose the D110 printer in the browser's Bluetooth prompt.
-
-The browser asks for device access when printing; the page does not need a printer account or cloud credentials.
-
-## Dependencies and licensing
-
-The page loads Tailwind CSS from its CDN and fonts from Google Fonts, so opening it contacts those providers. The printer library is bundled locally as `niimbluelib.js`. License texts for NiimBlue, Capacitor, and crc-32 are included in `THIRD_PARTY_NOTICES.md`.
-
-The original project code is licensed under the MIT License; see [`LICENSE`](LICENSE). Third-party components retain their respective licenses listed in `THIRD_PARTY_NOTICES.md`.
-
-## Security and privacy
-
-- Use the app locally and do not paste credentials or other secrets into the device-information box.
-- Pasted device names and MAC addresses are used to create labels. The included screenshot visibly contains a device name and Bluetooth MAC address. It is published as requested; replace it with a redacted image if you do not want the identifier to remain public.
-- The browser's Bluetooth permission prompt controls which device the page can connect to.
+The project is licensed under the MIT License; see [`LICENSE`](LICENSE). The bundled printer library's third-party license texts are included in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

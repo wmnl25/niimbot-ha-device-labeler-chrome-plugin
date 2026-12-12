@@ -1,0 +1,23 @@
+#niimbot-ha-labeler-button {
+  position: fixed;
+  z-index: 2147483647;
+  right: 24px;
+  bottom: 24px;
+  border: 0;
+  border-radius: 999px;
+  padding: 13px 18px;
+  color: #fff;
+  background: #087e73;
+  box-shadow: 0 4px 16px #0004;
+  font: 600 14px/1.2 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+#niimbot-ha-labeler-button:hover {
+  background: #06685f;
+}
+
+#niimbot-ha-labeler-button:disabled {
+  cursor: wait;
+  opacity: .7;
+}
