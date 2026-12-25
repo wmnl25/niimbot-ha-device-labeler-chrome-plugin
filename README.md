@@ -6,7 +6,7 @@ Project repository: [wmnl25/niimbot-ha-device-labeler-chrome-plugin](https://git
 
 ## Features
 
-- Reads the device name, model, manufacturer, MAC address, and firmware version from the open Home Assistant device page.
+- Reads the device name, model, manufacturer, MAC address, and firmware version from the open Home Assistant device page. Both network MAC addresses and Bluetooth addresses are recognized.
 - Shows a label preview before printing.
 - Lets you choose which fields appear on the label. Name and MAC are selected by default; missing values are skipped.
 - Prints using Chrome's Web Bluetooth API. The printer is selected by the user in Chrome's Bluetooth chooser.
