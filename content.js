@@ -32,16 +32,23 @@
     const manufacturerText = firstText(".manuf");
     const manufacturer = manufacturerText.replace(/^by\s+/i, "").trim();
 
+    const MAC_PATTERN = /(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}/i;
+    const normalize = (value) => value?.match(MAC_PATTERN)?.[0]
+      .replace(/-/g, ":").toUpperCase() || "";
+
     let mac = "";
     let firmware = "";
-    for (const anchor of findAll('a[href*="mac_address"]')) {
+    // Network devices link to the DHCP/network page with ?mac_address=,
+    // Bluetooth devices link to the advertisement monitor with ?address=.
+    for (const anchor of findAll('a[href*="mac_address="], a[href*="bluetooth"][href*="address="]')) {
       const href = anchor.getAttribute("href") || "";
       try {
-        mac = new URL(href, location.origin).searchParams.get("mac_address") || "";
+        const params = new URL(href, location.origin).searchParams;
+        mac = normalize(params.get("mac_address") || params.get("address"));
       } catch {
         // Fall back to the visible anchor text below.
       }
-      mac ||= anchor.textContent.trim();
+      mac ||= normalize(anchor.textContent);
       if (mac) break;
     }
 
@@ -49,12 +56,11 @@
       const text = entry.textContent.replace(/\s+/g, " ").trim();
       const firmwareMatch = text.match(/Firmware:\s*(.+)$/i);
       if (firmwareMatch) firmware = firmwareMatch[1].trim();
-      const macMatch = text.match(/MAC:\s*([0-9a-f]{2}(?::[0-9a-f]{2}){5})/i);
-      if (!mac && macMatch) mac = macMatch[1];
+      const macMatch = text.match(/(?:MAC|Bluetooth):\s*((?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2})/i);
+      if (!mac && macMatch) mac = normalize(macMatch[1]);
     }
 
-    const normalizedMac = mac.match(/(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}/i)?.[0]
-      .replace(/-/g, ":").toUpperCase() || "";
+    const normalizedMac = mac;
 
     return {
       name: name.replace(/\s+/g, " ").trim(),
