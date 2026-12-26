@@ -45,6 +45,7 @@ button:disabled { cursor: wait; opacity: .65; }
 .site-entry { display: flex; gap: 8px; }
 .site-entry input { min-width: 0; flex: 1; border: 1px solid #cbd8d3; border-radius: 8px; padding: 0 10px; font: inherit; }
 .site-entry .primary-button { min-height: 40px; }
+.text-input { box-sizing: border-box; width: 100%; min-height: 40px; border: 1px solid #cbd8d3; border-radius: 8px; padding: 0 10px; font: inherit; }
 .field-list { display: grid; gap: 8px; margin: 22px 0 0; padding: 0; border: 0; }
 .field-list legend { margin-bottom: 10px; font-size: 14px; font-weight: 750; }
 .field-list label { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid #e0e9e6; border-radius: 10px; cursor: pointer; }

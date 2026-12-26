@@ -1,0 +1,18 @@
+# Copy to wrangler.toml (ignored by git) and fill in your own values.
+name = "ha-label-shortener"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+# Short hostname on a zone in your Cloudflare account.
+routes = [{ pattern = "s.example.com", custom_domain = true }]
+
+[[kv_namespaces]]
+binding = "LINKS"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+[vars]
+# Comma-separated Home Assistant origins that short links may point to.
+ALLOWED_ORIGINS = "https://homeassistant.example.com"
+
+# The API token is a secret: wrangler secret put API_TOKEN

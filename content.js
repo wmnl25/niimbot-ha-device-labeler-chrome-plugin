@@ -60,15 +60,16 @@
       if (!mac && macMatch) mac = normalize(macMatch[1]);
     }
 
-    const normalizedMac = mac;
+    const deviceId = location.pathname.match(/\/config\/devices\/device\/([^/?#]+)/)?.[1] || "";
 
     return {
       name: name.replace(/\s+/g, " ").trim(),
       model,
       manufacturer,
-      mac: normalizedMac,
+      mac,
       firmware,
-      deviceId: location.pathname.split("/").filter(Boolean).at(-1) || ""
+      deviceId,
+      url: deviceId ? `${location.origin}/config/devices/device/${deviceId}` : ""
     };
   }
 

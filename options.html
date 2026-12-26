@@ -38,13 +38,31 @@
         <label><input type="checkbox" name="field" value="mac"><span><strong>MAC address</strong><small>Network hardware address</small></span></label>
         <label><input type="checkbox" name="field" value="firmware"><span><strong>Firmware</strong><small>Firmware version, when shown</small></span></label>
       </fieldset>
+      <fieldset class="field-list">
+        <legend>QR code</legend>
+        <label><input type="checkbox" id="qr-enabled" name="qr"><span><strong>QR code to device page</strong><small>Printed on the left. Best with a short link and at most two text fields.</small></span></label>
+      </fieldset>
       <div class="actions">
         <button class="primary-button" type="submit">Save settings</button>
         <button class="secondary-button" id="defaults-button" type="button">Restore defaults</button>
       </div>
       <p id="settings-message" class="message" role="status" aria-live="polite"></p>
     </form>
-    <p class="privacy-note">Settings are stored locally in this Chrome profile. Device details and printer data are not sent to a server.</p>
+    <section class="site-access" aria-labelledby="shortener-heading">
+      <h2 id="shortener-heading">Short links (optional)</h2>
+      <p>A short link makes the QR code smaller and easier to scan. Use the Cloudflare Worker in this project's <code>worker/</code> folder. Leave the URL empty to encode the full Home Assistant URL.</p>
+      <form id="shortener-form">
+        <label for="shortener-url">Shortener URL</label>
+        <input id="shortener-url" class="text-input" type="url" placeholder="https://s.example.com">
+        <label for="shortener-token">API token</label>
+        <div class="site-entry">
+          <input id="shortener-token" type="password" autocomplete="off" placeholder="Worker API_TOKEN secret">
+          <button class="primary-button" type="submit">Save</button>
+        </div>
+      </form>
+      <p id="shortener-message" class="message" role="status" aria-live="polite"></p>
+    </section>
+    <p class="privacy-note">Settings are stored locally in this Chrome profile. Printer data is not sent to a server. When a shortener is configured, only the device page URL is sent to it to create a short link.</p>
   </main>
 </body>
 </html>

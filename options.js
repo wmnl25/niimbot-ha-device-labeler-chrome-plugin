@@ -6,6 +6,16 @@
   const message = document.getElementById("settings-message");
   const siteForm = document.getElementById("site-form");
   const siteMessage = document.getElementById("site-message");
+  const qrInput = document.getElementById("qr-enabled");
+  const shortenerForm = document.getElementById("shortener-form");
+  const shortenerMessage = document.getElementById("shortener-message");
+  const shortenerUrlInput = document.getElementById("shortener-url");
+  const shortenerTokenInput = document.getElementById("shortener-token");
+
+  function show(element, text, isError = false) {
+    element.textContent = text;
+    element.classList.toggle("error", isError);
+  }
 
   async function registerSite(origin, matchOrigin) {
     const id = "niimbot-ha-device-labeler";
@@ -25,19 +35,25 @@
   async function readSettings() {
     const result = await chrome.storage.local.get("labelSettings");
     const fields = result.labelSettings?.fields;
-    return Array.isArray(fields) ? fields : DEFAULT_FIELDS;
+    return {
+      fields: Array.isArray(fields) ? fields : DEFAULT_FIELDS,
+      qr: result.labelSettings?.qr === true
+    };
   }
 
-  function setFields(fields) {
+  function setForm({ fields, qr }) {
     for (const input of form.querySelectorAll('input[name="field"]')) {
       input.checked = fields.includes(input.value);
     }
+    qrInput.checked = qr;
   }
 
-  async function save(fields) {
-    await chrome.storage.local.set({ labelSettings: { fields } });
-    message.textContent = "Settings saved.";
-    message.classList.remove("error");
+  async function save(settings) {
+    await chrome.storage.local.set({ labelSettings: settings });
+    const textFields = settings.fields.length;
+    show(message, settings.qr && textFields > 2
+      ? "Settings saved. With a QR code, more than two text fields will be printed very small."
+      : "Settings saved.");
   }
 
   siteForm.addEventListener("submit", async (event) => {
@@ -50,8 +66,7 @@
       }
       origin = url.origin;
     } catch (error) {
-      siteMessage.textContent = error.message || "Enter a valid Home Assistant URL.";
-      siteMessage.classList.add("error");
+      show(siteMessage, error.message || "Enter a valid Home Assistant URL.", true);
       return;
     }
 
@@ -60,21 +75,45 @@
       const matchOrigin = `${url.protocol}//${url.hostname}`;
       const granted = await chrome.permissions.request({ origins: [`${matchOrigin}/*`] });
       if (!granted) {
-        siteMessage.textContent = "Chrome site permission was not granted.";
-        siteMessage.classList.add("error");
+        show(siteMessage, "Chrome site permission was not granted.", true);
         return;
       }
       await registerSite(origin, matchOrigin);
-      siteMessage.textContent = `Enabled on ${origin}. Reload its device page if it is already open.`;
-      siteMessage.classList.remove("error");
+      show(siteMessage, `Enabled on ${origin}. Reload its device page if it is already open.`);
     } catch (error) {
-      siteMessage.textContent = error.message || "Could not enable this site.";
-      siteMessage.classList.add("error");
+      show(siteMessage, error.message || "Could not enable this site.", true);
     }
   });
 
-  chrome.storage.local.get("authorizedOrigin").then(({ authorizedOrigin }) => {
+  shortenerForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const rawUrl = shortenerUrlInput.value.trim();
+    const token = shortenerTokenInput.value.trim();
+    try {
+      if (!rawUrl) {
+        await chrome.storage.local.remove(["shortener", "shortLinks"]);
+        show(shortenerMessage, "Shortener disabled. QR codes will contain the full Home Assistant URL.");
+        return;
+      }
+      const url = new URL(rawUrl);
+      if (url.protocol !== "https:" || url.username || url.password) {
+        throw new Error("Enter an HTTPS shortener URL without credentials.");
+      }
+      if (!token) throw new Error("Enter the API token configured on the Worker.");
+      const granted = await chrome.permissions.request({ origins: [`${url.origin}/*`] });
+      if (!granted) throw new Error("Chrome site permission for the shortener was not granted.");
+      await chrome.storage.local.set({ shortener: { baseUrl: url.origin, token } });
+      await chrome.storage.local.remove("shortLinks");
+      show(shortenerMessage, `Short links will be created via ${url.origin}.`);
+    } catch (error) {
+      show(shortenerMessage, error.message || "Could not save shortener settings.", true);
+    }
+  });
+
+  chrome.storage.local.get(["authorizedOrigin", "shortener"]).then(({ authorizedOrigin, shortener }) => {
     if (authorizedOrigin) document.getElementById("ha-url").value = authorizedOrigin;
+    if (shortener?.baseUrl) shortenerUrlInput.value = shortener.baseUrl;
+    if (shortener?.token) shortenerTokenInput.value = shortener.token;
   });
 
   form.addEventListener("submit", async (event) => {
@@ -82,25 +121,23 @@
     const fields = [...form.querySelectorAll('input[name="field"]:checked')]
       .map((input) => input.value);
     if (fields.length === 0) {
-      message.textContent = "Select at least one field.";
-      message.classList.add("error");
+      show(message, "Select at least one field.", true);
       return;
     }
     try {
-      await save(fields);
+      await save({ fields, qr: qrInput.checked });
     } catch (error) {
-      message.textContent = error.message || "Could not save settings.";
-      message.classList.add("error");
+      show(message, error.message || "Could not save settings.", true);
     }
   });
 
   document.getElementById("defaults-button").addEventListener("click", async () => {
-    setFields(DEFAULT_FIELDS);
-    await save(DEFAULT_FIELDS);
+    const defaults = { fields: DEFAULT_FIELDS, qr: false };
+    setForm(defaults);
+    await save(defaults);
   });
 
-  readSettings().then(setFields).catch((error) => {
-    message.textContent = error.message || "Could not load settings.";
-    message.classList.add("error");
+  readSettings().then(setForm).catch((error) => {
+    show(message, error.message || "Could not load settings.", true);
   });
 })();
