@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const DEFAULT_FIELDS = ["name", "mac"];
+  const DEFAULT_FIELDS = ["name", "mac", "ieee"];
   const form = document.getElementById("settings-form");
   const message = document.getElementById("settings-message");
   const siteForm = document.getElementById("site-form");

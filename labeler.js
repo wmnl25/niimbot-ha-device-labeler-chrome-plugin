@@ -1,7 +1,9 @@
 (() => {
   "use strict";
 
-  const DEFAULT_SETTINGS = { fields: ["name", "mac"], qr: false };
+  const DEFAULT_SETTINGS = { fields: ["name", "mac", "ieee"], qr: false };
+  const MIN_FONT_SIZE = 9;
+  const MONOSPACE_FIELDS = new Set(["mac", "ieee"]);
   const QR_MAX_SIZE = 88;
   const QR_ALPHANUMERIC = /^[0-9A-Z $%*+\-./:]+$/;
   const FIELD_LABELS = {
@@ -9,6 +11,7 @@
     model: "Model",
     manufacturer: "Manufacturer",
     mac: "MAC",
+    ieee: "IEEE",
     firmware: "Firmware"
   };
   const canvas = document.getElementById("preview");
@@ -141,6 +144,14 @@
     ctx.restore();
   }
 
+  // Shorten text that does not fit at the minimum readable size.
+  function fitText(value, maxWidth) {
+    if (ctx.measureText(value).width <= maxWidth) return value;
+    let text = value;
+    while (text.length > 1 && ctx.measureText(`${text}…`).width > maxWidth) text = text.slice(0, -1);
+    return `${text.trimEnd()}…`;
+  }
+
   function drawLabel() {
     canvas.width = 240;
     canvas.height = 96;
@@ -161,19 +172,32 @@
     const rowHeight = lines.length ? 78 / lines.length : 78;
     lines.forEach(({ field, value }, index) => {
       const y = 9 + rowHeight * (index + 0.5);
-      const fontFamily = field === "mac" ? "monospace" : "sans-serif";
+      const fontFamily = MONOSPACE_FIELDS.has(field) ? "monospace" : "sans-serif";
       const weight = field === "name" ? "700" : "400";
       const preferredSizes = [20, 18, 15, 13, 11];
-      let size = Math.min(preferredSizes[Math.min(lines.length - 1, preferredSizes.length - 1)], Math.floor(rowHeight * 0.8));
+      const startSize = Math.min(preferredSizes[Math.min(lines.length - 1, preferredSizes.length - 1)], Math.floor(rowHeight * 0.8));
       ctx.fillStyle = "#000";
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
-      ctx.font = `${weight} ${size}px ${fontFamily}`;
-      while (size > 6 && ctx.measureText(value).width > maxTextWidth) {
-        size -= 1;
+
+      // A long model name falls back to the short model ID (e.g. "LYWSD03MMC-z")
+      // when it would otherwise be shrunk well below the row's normal size.
+      const shortModel = String(device?.modelId || "").trim();
+      const candidates = field === "model" && shortModel && shortModel !== value ? [value, shortModel] : [value];
+      let text = value;
+      let size = startSize;
+      for (const [index, candidate] of candidates.entries()) {
+        text = candidate;
+        size = startSize;
         ctx.font = `${weight} ${size}px ${fontFamily}`;
+        while (size > MIN_FONT_SIZE && ctx.measureText(text).width > maxTextWidth) {
+          size -= 1;
+          ctx.font = `${weight} ${size}px ${fontFamily}`;
+        }
+        const isLast = index === candidates.length - 1;
+        if (isLast || (size >= startSize - 2 && ctx.measureText(text).width <= maxTextWidth)) break;
       }
-      ctx.fillText(value, textX, y, maxTextWidth);
+      ctx.fillText(fitText(text, maxTextWidth), textX, y);
     });
 
     const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);

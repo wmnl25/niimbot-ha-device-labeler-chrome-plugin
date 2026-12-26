@@ -4,14 +4,18 @@ Chrome extension that adds a **Print device label** button to Home Assistant dev
 
 Project repository: [wmnl25/niimbot-ha-device-labeler-chrome-plugin](https://github.com/wmnl25/niimbot-ha-device-labeler-chrome-plugin)
 
+![Label preview for a Zigbee sensor with an optional QR code, the model ID, manufacturer, and IEEE address](docs/label-preview.png)
+
+*Label preview for a Zigbee2MQTT sensor, with the optional QR code (example link).*
+
 ## Features
 
-- Reads the device name, model, manufacturer, MAC address, and firmware version from the open Home Assistant device page. Both network MAC addresses and Bluetooth addresses are recognized.
+- Reads the device name, model, manufacturer, MAC address, Zigbee IEEE address, and firmware version from the open Home Assistant device page. Network MAC and Bluetooth addresses are recognized, as are IEEE addresses from ZHA and Zigbee2MQTT devices (read from the device registry already loaded in the Home Assistant frontend, because the page does not display them).
 - Shows a label preview before printing.
-- Lets you choose which fields appear on the label. Name and MAC are selected by default; missing values are skipped.
-- Optional QR code that opens the device page in Home Assistant, optionally via a self-hosted short link for a smaller, more reliable code.
+- Lets you choose which fields appear on the label. Name, MAC, and IEEE address are selected by default; missing values are skipped. Text that does not fit is shortened, and a long model name is replaced by the short model ID when available.
+- Optional: a QR code that opens the device page in Home Assistant, with optional self-hosted short links. See [Optional: QR code and short links](#optional-qr-code-and-short-links).
 - Prints using Chrome's Web Bluetooth API. The printer is selected by the user in Chrome's Bluetooth chooser.
-- Stores label preferences locally and does not send device details to an external service.
+- Stores label preferences locally and does not send device details to an external service (unless you configure your own optional shortener).
 
 ## Requirements
 
@@ -31,7 +35,21 @@ Firefox is not supported: this extension uses Chrome APIs and the browser Blueto
 
 When the Home Assistant address changes, update the URL and grant permission for the new site. The extension is limited to the configured origin and device-detail page path.
 
-## QR code and short links
+## Privacy and permissions
+
+- Home Assistant site permission is optional and requested only after you enter the URL in the options page. Chrome permissions are scoped by host; the extension also checks the exact configured origin before reading the page.
+- Device information passes from the content script to a local extension page. It is not uploaded or logged remotely. The only exception is the optional shortener: if configured, the device page URL is sent to your own shortener to create a short link.
+- The storage permission is used for local label preferences and the authorized Home Assistant origin.
+- The browser's Bluetooth chooser controls access to the printer.
+
+## Optional: QR code and short links
+
+Everything above is enough to print text labels. This section is only needed if you also want a QR code on the label. There are two levels:
+
+1. **QR code with the full URL:** enable one setting, no extra setup. See [QR code](#qr-code).
+2. **QR code with a short link (recommended):** also deploy a small Cloudflare Worker, for a smaller and easier-to-scan code. See [Short links with a Cloudflare Worker](#short-links-with-a-cloudflare-worker).
+
+### QR code
 
 Enable **QR code to device page** in **Label settings** to print a QR code on the left side of the label. Scanning it opens the Home Assistant device page; you still need to be able to reach Home Assistant and be logged in.
 
@@ -42,11 +60,11 @@ The label is only 12 mm high, so URL length matters:
 | Full device URL | `https://ha.example.com/config/devices/device/<32 hex chars>` | 33 × 33 | 2 dots (0.25 mm), hard to scan |
 | Short link | `HTTPS://S.EXAMPLE.COM/AB2CD` | 21 × 21 | 4 dots (0.5 mm), easy to scan |
 
-Short links are upper-cased so the QR code can use alphanumeric mode. Without a shortener, the full URL is encoded.
+Without a shortener, the full URL is encoded. Short links are upper-cased so the QR code can use alphanumeric mode.
 
-### Short link Worker (Cloudflare)
+### Short links with a Cloudflare Worker
 
-The [`worker/`](worker/) folder contains a small Cloudflare Worker that stores short codes in Workers KV:
+Skip this if the full-URL QR code scans well enough for you. The [`worker/`](worker/) folder contains a small Cloudflare Worker that stores short codes in Workers KV:
 
 - `GET /<CODE>` redirects to the stored Home Assistant device URL (codes are case-insensitive).
 - `POST /api/shorten` with `Authorization: Bearer <API_TOKEN>` and `{"url": "..."}` returns `{"code", "shortUrl"}`. The same device always gets the same code.
@@ -101,13 +119,6 @@ sed -n 's/^API_TOKEN=//p' worker/.dev.vars | tr -d '\n' | pbcopy
 ```
 
 To rotate the token, repeat the token step above and enter the new token in the extension. Changing the shortener URL clears the extension's cached short links; existing codes keep working as long as the KV namespace is kept.
-
-## Privacy and permissions
-
-- Home Assistant site permission is optional and requested only after you enter the URL in the options page. Chrome permissions are scoped by host; the extension also checks the exact configured origin before reading the page.
-- Device information passes from the content script to a local extension page. It is not uploaded or logged remotely. The only exception is the optional shortener: if configured, the device page URL is sent to your own shortener to create a short link.
-- The storage permission is used for local label preferences and the authorized Home Assistant origin.
-- The browser's Bluetooth chooser controls access to the printer.
 
 ## Licensing
 
