@@ -1,5 +1,16 @@
 # Niimbot Home Assistant Device Labeler
 
+> [!IMPORTANT]
+> **This extension is no longer developed. Its successor is [Home Assistant Device Labeler](https://github.com/wmnl25/ha-device-labeler).**
+>
+> - **No Chrome extension needed:** it is a Home Assistant integration, so it works in any browser and in the companion app.
+> - **Many more printers:** it works with the Niimbot and ESC/POS Thermal Printer integrations, for Niimbot, Fichero and other LuckPrinter models, and receipt printers. See the [list of supported and tested printers](https://github.com/wmnl25/ha-device-labeler#supported-printers).
+> - **More options:** choose between printers, follow the size of the label roll, and print from automations.
+>
+> **To switch:** [install the integration](https://github.com/wmnl25/ha-device-labeler#install), then remove this extension in `chrome://extensions`. Your labels with a QR code keep working. If you use the Cloudflare Worker for short links, keep it running and enter its URL and API token in the settings of the integration.
+>
+> The code and instructions below stay available, but will not get new features or fixes.
+
 Chrome extension that adds a **Print device label** button to Home Assistant device detail pages and prints 30 × 12 mm labels on a D110-compatible Bluetooth label printer.
 
 Project repository: [wmnl25/niimbot-ha-device-labeler-chrome-plugin](https://github.com/wmnl25/niimbot-ha-device-labeler-chrome-plugin)
